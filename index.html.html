@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心臟衰竭核心知識測驗</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 使用 Noto Sans TC 確保中文字體顯示優美且清晰 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f7f9fb; /* 輕柔的背景色 */
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        .quiz-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        .option-button {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+        }
+        .option-button:hover:not(.correct):not(.incorrect) {
+            background-color: #eef2ff; /* 淺藍色懸停效果 */
+        }
+        .correct {
+            background-color: #d1fae5; /* 淺綠色 */
+            border-left-color: #10b981; /* 綠色邊條 */
+        }
+        .incorrect {
+            background-color: #fee2e2; /* 淺紅色 */
+            border-left-color: #ef4444; /* 紅色邊條 */
+        }
+        /* 隱藏 rationale，並在顯示時使用動畫 */
+        .rationale {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.4s ease-in-out;
+        }
+        .rationale.show {
+            max-height: 200px; /* 足夠大的高度 */
+            opacity: 1;
+            padding-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container min-h-screen flex flex-col justify-center items-center">
+
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8 text-center">
+            心臟衰竭護理核心知識測驗
+        </h1>
+
+        <!-- 測驗卡片 -->
+        <div id="quiz-container" class="quiz-card w-full p-6 sm:p-10 mb-8">
+            <!-- 題目將透過 JavaScript 渲染到這裡 -->
+        </div>
+
+        <!-- 導航按鈕 -->
+        <div id="navigation-buttons" class="flex justify-center space-x-4 w-full max-w-sm">
+            <!-- 按鈕將透過 JavaScript 渲染到這裡 -->
+        </div>
+
+    </div>
+
+    <script>
+        // 核心測驗資料 (簡化並翻譯自您的 Markdown / JSON)
+        const quizData = [
+            {
+                question: "根據左心室射出分率（LVEF）的分類，對於射出分率降低的心衰竭（HFrEF，LVEF $\\le$ 40%），護理師在慢性期管理的**首要聚焦重點**是什麼？",
+                options: [
+                    "密切監測共病症（如高血壓、糖尿病）。",
+                    "鼓勵病人積極參與心臟移植評估。",
+                    "確保病人對「指引導向的藥物治療」（GDMT）有高度的遵從性。", 
+                    "教育病人進行低鉀飲食。"
+                ],
+                answer: 2,
+                rationale: "HFrEF 的治療主力是 GDMT，護理師的關鍵角色是推動藥物遵從性以改善預後。"
+            },
+            {
+                question: "下列心臟衰竭的臨床症狀中，哪一個最主要與**左心衰竭（肺循環鬱血）**的嚴重程度相關？",
+                options: [
+                    "周邊凹陷性水腫。",
+                    "頸靜脈脹大（JVD）。",
+                    "夜間陣發性呼吸困難（PND）。",
+                    "肝頸靜脈回流陽性（HJR+）。"
+                ],
+                answer: 2,
+                rationale: "夜間陣發性呼吸困難是因為平躺時回心血量增加，導致肺部鬱血加重，是左心衰竭的經典症狀。"
+            },
+            {
+                question: "根據心臟衰竭衛教指引，護理師應提醒病人每日在家監測體重，若出現下列哪一種情況時，應被視為**紅色警訊**並立即聯繫醫療團隊？",
+                options: [
+                    "連續兩天體重維持不變。",
+                    "三天內體重增加 $\\ge$ 1.0 公斤。",
+                    "三天內體重增加 $\\ge$ 1.5 公斤。", 
+                    "一週內體重增加 $\\ge$ 1.5 公斤。"
+                ],
+                answer: 2,
+                rationale: "三天內體重增加 $\\ge$ 1.5 公斤（或一週內 $\\ge$ 2 公斤）是體液過多且可能需要藥物調整的紅色警訊。"
+            },
+            {
+                question: "在 HFrEF 的 GDMT 中，哪兩種藥物在使用時，護理師必須特別密切監測病人的電解質，尤其要警惕可能發生「高血鉀」（Hyperkalemia）的風險？",
+                options: [
+                    "Beta-Blocker（乙型阻斷劑）和 Loop Diuretics（環利尿劑）。",
+                    "ARNI（血管收縮素受體腦啡肽酶抑制劑）和 MRA（礦物皮質醇受體拮抗劑）。", 
+                    "SGLT2i（鈉葡萄糖協同轉運蛋白 2 抑制劑）和 Digoxin（毛地黃）。",
+                    "Beta-Blocker 和 ARB（血管收縮素受體阻斷劑）。"
+                ],
+                answer: 1,
+                rationale: "ARNI 和 MRA 這兩類藥物均透過不同機制保留鉀離子，因此高血鉀是其最主要的併發症之一，需要定期監測血鉀和腎功能。"
+            },
+            {
+                question: "當心衰竭病人從服用 ACEI（血管收縮素轉化酶抑制劑）換藥到 ARNi（血管收縮素受體腦啡肽酶抑制劑）時，護理師必須衛教病人和提醒醫師團隊，中間需要間隔至少多長時間的「洗脫期」（Wash-out Period）以預防血管水腫的發生？",
+                options: [
+                    "12 小時。",
+                    "24 小時。",
+                    "36 小時。", 
+                    "48 小時。"
+                ],
+                answer: 2,
+                rationale: "GDMT 指引要求必須間隔至少 36 小時的洗脫期，以確保 ACEI 完全代謝，預防 ARNi 併用可能導致的嚴重血管水腫。"
+            },
+            {
+                question: "在加護病房（ICU）中照護急性心衰竭（AHF）病人時，護理師的**最核心目標**是？",
+                options: [
+                    "開始 GDMT 藥物並達標。",
+                    "協助病人進行心臟復健運動。",
+                    "快速穩定血流動力學（Hemodynamics）和器官灌流。", 
+                    "衛教病人低鈉飲食與每日體重監測。"
+                ],
+                answer: 2,
+                rationale: "ICU 的核心目標是快速處置急性血流動力學異常（如休克或肺水腫），以維持生命和器官功能。"
+            },
+            {
+                question: "在給予 HFrEF 病人 Beta-Blocker（乙型阻斷劑，如 Carvedilol）之前，護理師必須評估病人的心率和血壓。根據指引，為確保用藥安全並避免嚴重副作用，病人的心率至少應達到多少才可安全給藥？",
+                options: [
+                    "心率 $\\ge$ 70 次/分鐘。",
+                    "心率 $\\ge$ 60 次/分鐘。",
+                    "心率 $\\ge$ 50 次/分鐘。", 
+                    "收縮壓 $\\ge$ 90 mmHg。"
+                ],
+                answer: 2,
+                rationale: "Beta-Blocker 的最低安全給藥標準是心率 $\\ge$ 50 次/分鐘，以避免心動過緩造成血流動力學不穩定。"
+            },
+            {
+                question: "心衰竭體液管理中，最常使用的利尿劑 Furosemide（環利尿劑）可能導致病人的哪個主要電解質異常？",
+                options: [
+                    "高鈉血症（Hypernatremia）。",
+                    "高鈣血症（Hypercalcemia）。",
+                    "低血鉀（Hypokalemia）。", 
+                    "高血鎂（Hypermagnesemia）。"
+                ],
+                answer: 2,
+                rationale: "Loop Diuretics 會增加鉀離子的排泄，是導致心衰竭病人低血鉀的最主要原因，需密切監測和補充。"
+            },
+            {
+                question: "當心衰竭病人在家發現自己的體重在三天內增加了 $\\ge 1.5$ 公斤（紅色警訊）時，護理師衛教的**正確應對行動**是什麼？",
+                options: [
+                    "立即停止所有口服藥物，並臥床休息。",
+                    "自行將利尿劑（如 Furosemide）劑量加倍服用。",
+                    "立即聯繫醫療團隊（醫師或護理師）尋求專業指導。", 
+                    "將每日液體攝取量加倍，以稀釋體液。"
+                ],
+                answer: 2,
+                rationale: "正確的做法是立即聯繫醫療團隊，由專業人員評估並調整治療方案，這是自我照護的關鍵。"
+            },
+            {
+                question: "在 ICU 照護重症心衰竭病人時，如果使用肺動脈導管（PAC/Swan-Ganz）進行侵入性監測，護理師可以從中獲得哪些最能反映心臟功能狀態和體液容積的關鍵指標？",
+                options: [
+                    "中心靜脈壓（CVP）和動脈血氧飽和度（SaO2）。",
+                    "肺微血管楔壓（PCWP）和心輸出指數（CI）。", 
+                    "每日體重和 I/O 總量。",
+                    "血壓（BP）和心率（HR）。"
+                ],
+                answer: 1,
+                rationale: "PCWP 反映左心室舒張末期壓力，是肺水腫的直接指標；CI 反映心臟泵血能力，這兩者是 PAC 最核心的監測數據。"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const userAnswers = new Array(quizData.length).fill(null); // 存儲用戶的答案索引
+
+        const quizContainer = document.getElementById('quiz-container');
+        const navButtons = document.getElementById('navigation-buttons');
+
+        // =========================================================================
+        // Helper Functions
+        // =========================================================================
+
+        /**
+         * 渲染當前題目
+         * @param {number} index - 題目索引
+         * @param {boolean} isReview - 是否處於回顧模式 (回顧模式不允許點擊)
+         */
+        function renderQuestion(index, isReview = false) {
+            if (index >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const data = quizData[index];
+            const hasAnswered = userAnswers[index] !== null;
+            const isFinished = currentQuestionIndex === quizData.length;
+
+            let optionsHtml = data.options.map((option, i) => {
+                let classes = 'option-button p-4 mb-3 border border-gray-200 rounded-xl text-gray-800 text-left w-full';
+                let rationaleHtml = '';
+                let clickHandler = isReview ? '' : `onclick="selectOption(${i})"`;
+
+                if (hasAnswered || isReview) {
+                    // 檢查是否是正確答案
+                    if (i === data.answer) {
+                        classes += ' correct font-semibold';
+                    }
+                    // 檢查是否是用戶選擇的錯誤答案
+                    else if (i === userAnswers[index] && i !== data.answer) {
+                        classes += ' incorrect font-semibold';
+                    }
+                }
+                
+                // 渲染解說 (僅在回答後或回顧模式)
+                if ((hasAnswered && i === data.answer) || isReview) {
+                    if (i === data.answer) {
+                         rationaleHtml = `
+                            <div class="rationale show mt-2 text-sm text-gray-700 bg-white p-3 rounded-lg border-l-4 border-l-green-600">
+                                <span class="font-bold text-green-700">【正確解說】</span> ${data.rationale}
+                            </div>
+                        `;
+                    } else if (i === userAnswers[index] && i !== data.answer) {
+                        rationaleHtml = `
+                            <div class="rationale show mt-2 text-sm text-gray-700 bg-white p-3 rounded-lg border-l-4 border-l-red-600">
+                                <span class="font-bold text-red-700">【您的選項】</span> 錯誤。正確答案是 **${String.fromCharCode(65 + data.answer)}**。
+                            </div>
+                        `;
+                    }
+                }
+
+
+                return `
+                    <button ${clickHandler} class="${classes} flex flex-col justify-start">
+                        <span class="flex items-start">
+                            <span class="mr-3 font-mono text-lg font-bold">${String.fromCharCode(65 + i)}.</span>
+                            <span class="flex-1">${option}</span>
+                        </span>
+                        ${rationaleHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // 使用 MathJax/LaTeX 語法替換，雖然在此環境中不會渲染，但讓文字保持一致
+            let questionText = data.question.replace(/\\le/g, '≤').replace(/\\ge/g, '≥');
+
+            quizContainer.innerHTML = `
+                <div class="text-xl font-bold mb-4 text-blue-800">
+                    第 ${index + 1} 題 / 共 ${quizData.length} 題
+                </div>
+                <div class="text-2xl mb-8 font-semibold text-gray-900">
+                    ${questionText}
+                </div>
+                <div id="options-list">
+                    ${optionsHtml}
+                </div>
+            `;
+            renderNavigationButtons(index, hasAnswered || isReview, isReview);
+        }
+
+        /**
+         * 處理選項點擊事件
+         * @param {number} selectedIndex - 被選擇的選項索引 (0-indexed)
+         */
+        function selectOption(selectedIndex) {
+            if (userAnswers[currentQuestionIndex] !== null) {
+                // 如果已經回答過，則不處理點擊
+                return;
+            }
+
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            const data = quizData[currentQuestionIndex];
+
+            // 檢查答案是否正確
+            const isCorrect = selectedIndex === data.answer;
+            if (isCorrect) {
+                score++;
+            }
+
+            // 視覺化回饋
+            const optionsList = document.getElementById('options-list').children;
+            
+            for (let i = 0; i < optionsList.length; i++) {
+                const button = optionsList[i];
+                button.disabled = true; // 禁止再次點擊
+                
+                // 顯示正確答案的顏色
+                if (i === data.answer) {
+                    button.classList.add('correct');
+                    // 顯示正確答案的解說
+                    const rationaleDiv = button.querySelector('.rationale');
+                    if(rationaleDiv) rationaleDiv.classList.add('show');
+
+                } else if (i === selectedIndex) {
+                    // 如果是選擇的錯誤答案
+                    button.classList.add('incorrect');
+                }
+            }
+
+            // 更新導航按鈕狀態
+            renderNavigationButtons(currentQuestionIndex, true, false);
+        }
+
+        /**
+         * 渲染導航按鈕 (上一題/下一題/看結果)
+         * @param {number} index - 當前題目索引
+         * @param {boolean} answered - 當前題目是否已回答
+         * @param {boolean} isReview - 是否處於回顧模式
+         */
+        function renderNavigationButtons(index, answered, isReview) {
+            navButtons.innerHTML = '';
+            
+            // 上一題按鈕 (僅在非第一題時顯示)
+            if (index > 0) {
+                const prevButton = document.createElement('button');
+                prevButton.textContent = '上一題';
+                prevButton.className = 'px-6 py-3 bg-gray-500 text-white font-semibold rounded-full hover:bg-gray-600 transition duration-300';
+                prevButton.onclick = () => {
+                    currentQuestionIndex--;
+                    renderQuestion(currentQuestionIndex, isReview);
+                };
+                navButtons.appendChild(prevButton);
+            }
+
+            // 下一題/看結果按鈕
+            const nextButton = document.createElement('button');
+            const isLastQuestion = index === quizData.length - 1;
+            
+            if (isReview) {
+                // 回顧模式
+                nextButton.textContent = isLastQuestion ? '返回結果' : '下一題';
+                nextButton.className = 'px-6 py-3 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition duration-300';
+                nextButton.onclick = () => {
+                    if (isLastQuestion) {
+                        showResults();
+                    } else {
+                        currentQuestionIndex++;
+                        renderQuestion(currentQuestionIndex, isReview);
+                    }
+                };
+            } else if (answered) {
+                // 已回答，顯示 下一題/看結果
+                nextButton.textContent = isLastQuestion ? '查看結果' : '下一題';
+                nextButton.className = 'px-6 py-3 bg-green-600 text-white font-semibold rounded-full hover:bg-green-700 transition duration-300';
+                nextButton.onclick = () => {
+                    if (isLastQuestion) {
+                        showResults();
+                    } else {
+                        currentQuestionIndex++;
+                        renderQuestion(currentQuestionIndex, isReview);
+                    }
+                };
+            } else {
+                // 未回答
+                nextButton.textContent = '請先作答';
+                nextButton.className = 'px-6 py-3 bg-gray-300 text-gray-500 font-semibold rounded-full cursor-not-allowed';
+                nextButton.disabled = true;
+            }
+            navButtons.appendChild(nextButton);
+        }
+
+        /**
+         * 顯示最終結果畫面
+         */
+        function showResults() {
+            const percentage = ((score / quizData.length) * 100).toFixed(1);
+            let message = '';
+            let color = '';
+
+            if (percentage >= 90) {
+                message = '恭喜您，成績非常優秀！您已完全掌握心臟衰竭的核心知識。';
+                color = 'text-green-600';
+            } else if (percentage >= 70) {
+                message = '做得不錯！您已掌握大部分重點，建議回顧藥物和體重監測細節。';
+                color = 'text-yellow-600';
+            } else {
+                message = '請加強複習！心臟衰竭的護理知識非常重要，建議仔細研讀報告內容。';
+                color = 'text-red-600';
+            }
+            
+            quizContainer.innerHTML = `
+                <div class="text-center py-10">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-900">測驗完成！</h2>
+                    <p class="text-xl text-gray-600 mb-6">您答對了 ${score} 題，總分：</p>
+                    <div class="text-7xl font-extrabold mb-8 ${color}">${percentage}%</div>
+                    <p class="text-lg font-medium ${color} mb-10">${message}</p>
+                </div>
+            `;
+
+            navButtons.innerHTML = `
+                <button onclick="reviewQuiz()" class="px-8 py-4 bg-blue-600 text-white font-semibold rounded-full shadow-lg hover:bg-blue-700 transition duration-300">
+                    回顧所有題目與解說
+                </button>
+                <button onclick="resetQuiz()" class="px-8 py-4 bg-gray-500 text-white font-semibold rounded-full shadow-lg hover:bg-gray-600 transition duration-300">
+                    重新測驗
+                </button>
+            `;
+        }
+
+        /**
+         * 重新開始測驗
+         */
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            renderQuestion(currentQuestionIndex);
+        }
+
+        /**
+         * 進入回顧模式
+         */
+        function reviewQuiz() {
+            currentQuestionIndex = 0;
+            renderQuestion(currentQuestionIndex, true);
+        }
+
+        // =========================================================================
+        // Initialization
+        // =========================================================================
+
+        window.onload = () => {
+            renderQuestion(currentQuestionIndex);
+        };
+    </script>
+
+</body>
+</html>
